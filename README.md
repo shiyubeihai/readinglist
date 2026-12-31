@@ -41,7 +41,8 @@ uv run --no-project python -m http.server 8765
 
 1. Cloudflare 控制台 → Workers & Pages → 新建 Worker，把 `worker.js` 的内容贴进去。
 2. Worker 的 Settings → Variables → 添加 Secret：`WEREAD_API_KEY = wrk-xxxx`。
-3. 部署后得到 `https://xxx.workers.dev`，填进 App 的“设置 → 微信读书 → 代理地址”，点“同步本周”。
+3. 部署后得到 `https://xxx.workers.dev`。在浏览器打开这个地址，看到 `{"ok":true,...}` 就说明 Worker 活了。
+4. 把这个地址填进 App 的“设置 → 微信读书 → 代理地址”，点“同步本周”。
 
 也可以不用代理，直接填 API Key 试；但 PWA 部署在 GitHub Pages 时通常会被 CORS 拦下。
 

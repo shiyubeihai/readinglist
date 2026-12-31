@@ -15,6 +15,11 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
+    if (request.method === 'GET') {
+      return new Response(JSON.stringify({ ok: true, service: '九九阅读 WeRead proxy' }), {
+        status: 200, headers: { ...cors, 'Content-Type': 'application/json' }
+      });
+    }
     if (request.method !== 'POST') {
       return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
         status: 405, headers: { ...cors, 'Content-Type': 'application/json' }

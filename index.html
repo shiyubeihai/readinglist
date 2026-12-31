@@ -209,9 +209,14 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 
     <div class="card">
       <div class="card-title" style="margin-bottom:6px">微信读书</div>
-      <div id="wereadToday" class="hint" style="margin-top:0">还没有同步过。</div>
+      <div id="wereadToday" class="hint" style="margin-top:0">还没有记录。</div>
       <div class="settings-row" style="margin-top:10px">
-        <button id="wereadSyncToday" class="btn-ghost" style="margin-top:0">同步本周</button>
+        <input id="wereadManualHours" class="input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="本周小时">
+        <input id="wereadManualDays" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="阅读天数">
+        <button id="wereadManualSave" class="btn">记下</button>
+      </div>
+      <div class="settings-row" style="margin-top:8px">
+        <button id="wereadSyncToday" class="btn-ghost" style="margin-top:0">从微信读书同步</button>
       </div>
     </div>
 
@@ -981,13 +986,19 @@ function moonSVG(d){
     const el = $('#wereadToday');
     if(!el) return;
     const last = state.settings.wereadLast;
+    const hi = $('#wereadManualHours'), di = $('#wereadManualDays');
     if(!last || typeof last.totalReadTime !== 'number'){
-      el.textContent = '还没有同步过。可在设置里填代理地址后点“同步本周”。';
+      el.textContent = '还没有记录。可以手动填本周时长和阅读天数，或从微信读书同步。';
+      if(hi && document.activeElement !== hi) hi.value = '';
+      if(di && document.activeElement !== di) di.value = '';
       return;
     }
-    let s = `本周阅读 ${(last.totalReadTime/3600).toFixed(1)} 小时 · 有效阅读 ${last.readDays !== undefined ? last.readDays : '—'} 天`;
-    if(last.ts) s += ` · 同步于 ${new Date(last.ts).toLocaleString()}`;
+    const hours = last.totalReadTime / 3600;
+    let s = `本周阅读 ${hours.toFixed(1)} 小时 · 有效阅读 ${last.readDays !== undefined && last.readDays !== null ? last.readDays : '—'} 天`;
+    if(last.ts) s += ` · ${last.manual ? '手动记于' : '同步于'} ${new Date(last.ts).toLocaleString()}`;
     el.textContent = s;
+    if(hi && document.activeElement !== hi) hi.value = hours.toFixed(1);
+    if(di && document.activeElement !== di) di.value = (last.readDays !== undefined && last.readDays !== null) ? last.readDays : '';
   }
 
   function renderAll(){ renderToday(); renderPlan(); renderSuggest(); renderSettings(); renderCalendar(); applyBg(); }
@@ -1245,6 +1256,20 @@ function moonSVG(d){
   $('#bgClear').addEventListener('click', ()=>{
     state.settings.bgImage = '';
     save(); applyBg(); toast('已恢复默认渐变');
+  });
+  $('#wereadManualSave').addEventListener('click', ()=>{
+    const hRaw = ($('#wereadManualHours').value || '').trim();
+    const dRaw = ($('#wereadManualDays').value || '').trim();
+    if(hRaw === ''){ toast('请填本周小时数'); return; }
+    const h = Number(hRaw);
+    if(!isFinite(h) || h < 0){ toast('小时数格式不对'); return; }
+    const days = dRaw === '' ? null : Number(dRaw);
+    if(days !== null && (!isFinite(days) || days < 0 || !Number.isInteger(days))){ toast('阅读天数请填整数'); return; }
+    state.settings.wereadLast = { ts: Date.now(), totalReadTime: Math.round(h * 3600), readDays: days, manual: true };
+    save(); renderToday(); toast('已记下');
+  });
+  ['#wereadManualHours', '#wereadManualDays'].forEach(sel=>{
+    $(sel).addEventListener('keydown', e=>{ if(e.key === 'Enter') $('#wereadManualSave').click(); });
   });
   $('#wereadSave').addEventListener('click', ()=>{
     state.settings.wereadKey = ($('#wereadKey').value || '').trim();
