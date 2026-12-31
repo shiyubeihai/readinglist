@@ -1,4 +1,4 @@
-const CACHE = 'read81-v4';
+const CACHE = 'read81-v5';
 const ASSETS = [
   './',
   './index.html',
