@@ -1,6 +1,6 @@
-# 81天阅读计划
+# 九九阅读
 
-本地优先的 81 天阅读计划与打卡工具。单页应用，数据存在浏览器的 localStorage 里，不上传服务器。
+本地优先的 81 天阅读计划与打卡工具（九九 = 八十一）。单页应用，数据存在浏览器的 localStorage 里，不上传服务器。
 
 ## 功能
 
@@ -20,7 +20,7 @@
 macOS 上可直接双击 `start.command`，会自动起本地服务并打开浏览器。
 
 ```bash
-cd 81天阅读计划
+cd 九九阅读
 uv run --no-project python -m http.server 8765
 # 浏览器打开 http://localhost:8765
 ```
@@ -37,7 +37,13 @@ uv run --no-project python -m http.server 8765
 - 头：`Authorization: Bearer <key>`，`Content-Type: application/json`
 - 体：`{"api_name":"/readdata/detail","mode":"weekly","baseTime":0,"skill_version":"1.0.7"}`
 
-注意：浏览器直接跨域请求可能被拦截。若“测试连接”报跨域错误，需要用 Capacitor 打包走原生 HTTP，或在中间加一层代理。API Key 只存在本机，请不要提交到公开仓库。
+注意：浏览器直接跨域请求会被拦截（网关只允许 `https://weread.qq.com` 这个来源）。推荐用 `worker.js` 做一个 Cloudflare Worker 代理：
+
+1. Cloudflare 控制台 → Workers & Pages → 新建 Worker，把 `worker.js` 的内容贴进去。
+2. Worker 的 Settings → Variables → 添加 Secret：`WEREAD_API_KEY = wrk-xxxx`。
+3. 部署后得到 `https://xxx.workers.dev`，填进 App 的“设置 → 微信读书 → 代理地址”，点“同步本周”。
+
+也可以不用代理，直接填 API Key 试；但 PWA 部署在 GitHub Pages 时通常会被 CORS 拦下。
 
 ## 数据
 
