@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>十周阅读计划</title>
+<style>
+:root{
+  --bg:#f6f3ec; --ink:#17263c; --muted:#6b7280; --card:#ffffff; --line:#e7ebf0;
+  --blue:#2f6fb0; --green:#1f8a70; --gold:#b0602f; --purple:#7a4fa3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;padding:18px 16px 96px;min-height:100vh}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 14px}
+h1{font-family:"Songti SC","STSong",serif;font-size:27px;margin:0;letter-spacing:1px;color:var(--ink)}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.week-chip{font-size:13px;color:#fff;background:var(--blue);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(20,30,50,.05);margin-bottom:14px}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.view{display:none}
+.view.active{display:block}
+.hero{display:flex;align-items:center;gap:18px}
+.ring{--p:0;width:112px;height:112px;border-radius:50%;flex:none;background:conic-gradient(var(--blue) calc(var(--p)*1%), #e8edf3 0);display:flex;align-items:center;justify-content:center}
+.ring-in{width:88px;height:88px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-in b{font-size:21px;line-height:1.1}
+.ring-in span{font-size:11px;color:var(--muted);margin-top:2px}
+.hero-info{flex:1;min-width:0}
+.hero-line{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px dashed #eef1f5;color:var(--muted)}
+.hero-line:last-child{border-bottom:none}
+.hero-line b{color:var(--ink);font-weight:600}
+.input{width:100%;border:1px solid var(--line);background:#fbfcfd;border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--ink);outline:none}
+.input:focus{border-color:#b9cbe0;background:#fff}
+.quick{display:flex;gap:8px;margin:10px 0 8px}
+.qbtn{flex:1;border:1px solid #d9e3ee;background:#f3f7fb;color:var(--blue);border-radius:12px;padding:11px 0;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.qbtn:active{transform:scale(.98)}
+.custom{display:flex;gap:8px}
+.custom .input{flex:1}
+.btn{border:none;background:var(--blue);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn.green{background:var(--green)}
+.btn-ghost{border:1px solid #d9e3ee;background:#fff;color:var(--blue);border-radius:12px;padding:9px 12px;font-size:13px;font-family:inherit;cursor:pointer;margin-top:10px}
+.btn-ghost:disabled{opacity:.45;cursor:default}
+.chart{display:flex;align-items:flex-end;gap:6px;height:128px;padding-top:6px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar{width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:var(--blue);opacity:.82;transition:height .2s}
+.bar.today{background:var(--gold)}
+.bar-lbl{font-size:11px;color:var(--muted);margin-top:6px}
+.bar-lbl.today{color:var(--gold);font-weight:600}
+.chart-foot{font-size:11.5px;color:var(--muted);margin-top:6px}
+.log-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f2f5;font-size:14px}
+.log-item:last-child{border-bottom:none}
+.log-note{color:var(--muted);font-size:12px;margin-left:8px}
+.del{border:none;background:none;color:#c0c7d0;font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
+.task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f5}
+.task:last-child{border-bottom:none}
+.task input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.task span{flex:1;font-size:14px}
+.task span.done{text-decoration:line-through;color:#9aa3af}
+.week-card{background:#fff;border-radius:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(20,30,50,.05);overflow:hidden}
+.week-card summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer}
+.week-card summary::-webkit-details-marker{display:none}
+.wk-left b{font-size:15px}
+.wk-left span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.wk-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.wk-prog{background:#f3f6fa;border-radius:999px;padding:3px 9px;color:var(--blue)}
+.wk-body{padding:0 16px 14px;border-top:1px solid #f1f3f6}
+.row2{display:flex;gap:10px;margin:12px 0 8px}
+.row2 label{flex:1;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.row2 input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit}
+.row2 input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row .input{padding:9px 11px;font-size:14px}
+.add-row .btn{padding:9px 14px}
+.item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f2f5}
+.item:last-child{border-bottom:none}
+.item input{width:17px;height:17px;accent-color:var(--blue);flex:none}
+.item .txt{flex:1;font-size:14px}
+.item .txt.done{text-decoration:line-through;color:#9aa3af}
+.sug-card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 3px 12px rgba(20,30,50,.05)}
+.sug-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sug-title{font-weight:600;font-size:15px}
+.sug-author{font-size:12px;color:var(--muted);margin-top:2px}
+.sug-tag{font-size:11px;color:var(--blue);background:#f0f6fc;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sug-note{font-size:12.5px;color:#4b5563;margin-top:6px;line-height:1.6}
+.sug-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.sug-actions .btn{padding:7px 12px;font-size:13px}
+.settings-label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 5px}
+.settings-row{display:flex;gap:8px;align-items:center}
+.settings-row .input{flex:1}
+.status{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6;white-space:pre-wrap}
+.tabbar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px 10px;z-index:30}
+.tab{flex:1;border:none;background:none;font-family:inherit;font-size:12px;color:#8a94a3;padding:8px 0 4px;cursor:pointer}
+.tab.active{color:var(--blue);font-weight:600}
+.tab .dot{display:block;width:5px;height:5px;border-radius:50%;margin:4px auto 0;background:transparent}
+.tab.active .dot{background:var(--blue)}
+dialog{border:none;border-radius:18px;padding:0;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,30,45,.35)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 8px}
+.dlg-head h3{margin:0;font-size:17px}
+.dlg-close{border:none;background:none;font-size:22px;color:#9aa3af;cursor:pointer}
+.dlg-list{max-height:60vh;overflow:auto;padding:6px 14px 16px}
+.pick{border:1px solid #e6ebf1;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer;background:#fff;width:100%;text-align:left;font-family:inherit}
+.pick:hover{border-color:#b9cbe0}
+.pick b{display:block;font-size:14px}
+.pick span{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:rgba(23,38,60,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{font-size:13px;color:var(--muted);padding:6px 0}
+@media (max-width:360px){.hero{gap:12px}.ring{width:98px;height:98px}.ring-in{width:76px;height:76px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>十周阅读计划</h1>
+      <div class="sub" id="topSub">—</div>
+    </div>
+    <div class="week-chip" id="weekChip">—</div>
+  </header>
+
+  <section id="view-today" class="view active">
+    <div class="card hero">
+      <div class="ring" id="ring"><div class="ring-in"><b id="ringPct">0%</b><span>本周</span></div></div>
+      <div class="hero-info">
+        <div class="hero-line"><span>已读</span><b id="weekHours">0.0 h</b></div>
+        <div class="hero-line"><span>目标</span><b id="weekTarget">10 h</b></div>
+        <div class="hero-line"><span>今天</span><b id="todayMin">0 分钟</b></div>
+        <div class="hero-line"><span>连续</span><b id="streak">0 天</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">记录今天的阅读</div>
+      <input id="noteInput" class="input" placeholder="一句笔记（可选）" maxlength="60">
+      <div class="quick">
+        <button class="qbtn" data-min="15">+15</button>
+        <button class="qbtn" data-min="30">+30</button>
+        <button class="qbtn" data-min="45">+45</button>
+        <button class="qbtn" data-min="60">+60</button>
+      </div>
+      <div class="custom">
+        <input id="customMin" class="input" type="number" min="1" inputmode="numeric" placeholder="自定义分钟">
+        <button id="addCustom" class="btn">添加</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">本周每日时长</div>
+      <div class="chart" id="chart"></div>
+      <div class="chart-foot" id="chartFoot">—</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">今天的记录</div>
+      <div id="todayLogs"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">本周任务</div>
+      <div id="todayTasks"></div>
+    </div>
+  </section>
+
+  <section id="view-plan" class="view">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:4px">十周安排</div>
+      <div class="hint" style="margin-top:0">每周目标自定，书目不预设；可以从建议书单里挑，也可以留白。</div>
+      <div id="planSummary" class="hint" style="margin-top:8px"></div>
+    </div>
+    <div id="planList"></div>
+  </section>
+
+  <section id="view-suggest" class="view">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:4px">建议书单</div>
+      <div class="hint" style="margin-top:0">只是建议，不会自动排进任何一周。点“加入本周”只是放进当前周的待办，之后可随时改。</div>
+    </div>
+    <div id="suggestList"></div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card">
+      <div class="card-title">计划设置</div>
+      <label class="settings-label">开始日期（第一周的起始日）</label>
+      <input id="startDate" class="input" type="date">
+      <label class="settings-label">默认每周目标（小时）</label>
+      <div class="settings-row">
+        <input id="defaultTarget" class="input" type="number" min="1" max="60" step="1">
+        <button id="applyTarget" class="btn">应用到十周</button>
+      </div>
+      <div class="hint">把默认目标应用到十周会把每一周的目标都改成同一个值。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">数据</div>
+      <div class="settings-row">
+        <button id="exportBtn" class="btn">导出备份</button>
+        <button id="importBtn" class="btn" style="background:#6b7280">导入备份</button>
+        <input id="importFile" type="file" accept="application/json,.json" style="display:none">
+      </div>
+      <div class="hint">数据只存在这台设备的浏览器里；换设备前先导出。</div>
+      <div class="settings-row" style="margin-top:10px">
+        <button id="resetBtn" class="btn" style="background:#b0602f">清空全部数据</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">微信读书</div>
+      <div class="hint" style="margin-top:0">微信读书官方 Skills 接口，可在 weread.qq.com/r/weread-skills 生成 API Key。Key 只存在本机，不会上传。</div>
+      <label class="settings-label">API Key</label>
+      <input id="wereadKey" class="input" type="password" placeholder="wrk-..." autocomplete="off">
+      <div class="settings-row" style="margin-top:10px">
+        <button id="wereadTest" class="btn green">测试连接</button>
+        <button id="wereadSave" class="btn" style="background:#6b7280">保存</button>
+      </div>
+      <div id="wereadStatus" class="status"></div>
+      <div class="hint">若提示跨域或网络失败，说明浏览器直接请求被拦截；正式版可用 Capacitor 打包，或在中间加一层代理。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">关于</div>
+      <div class="hint" style="margin-top:0">十周阅读计划 v0.1 · 本地存储 · 可离线和安装到主屏幕（需 HTTPS 或 localhost）。</div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar">
+  <button class="tab active" data-tab="today">今日<span class="dot"></span></button>
+  <button class="tab" data-tab="plan">计划<span class="dot"></span></button>
+  <button class="tab" data-tab="suggest">建议<span class="dot"></span></button>
+  <button class="tab" data-tab="settings">设置<span class="dot"></span></button>
+</nav>
+
+<dialog id="pickDialog">
+  <div class="dlg-head">
+    <h3 id="dlgTitle">从建议书目里挑一本</h3>
+    <button class="dlg-close" id="dlgClose">×</button>
+  </div>
+  <div class="dlg-list" id="dlgList"></div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  const KEY = 'tenweek_v1';
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2, '0');
+  const toISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const fromISO = s => { const p = (s||'').split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); };
+  const addDays = (d,n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
+  const todayISO = () => toISO(new Date());
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtMD = d => `${d.getMonth()+1}/${d.getDate()}`;
+
+  const SUGGESTIONS = [
+    {t:'社会心理学（第五版）', a:'侯玉波', tag:'主教材', note:'十二章，先搭骨架；读完一章合书画导图。'},
+    {t:'社会心理学（第11版）', a:'戴维·迈尔斯', tag:'第二教材', note:'按对应章节选读，读实验与案例。'},
+    {t:'乡土中国', a:'费孝通', tag:'本土', note:'差序格局、人情与面子的底层文本，篇幅短。'},
+    {t:'社会性动物', a:'埃利奥特·阿伦森', tag:'经典', note:'把社会心理学讲成故事，适合建立整体感。'},
+    {t:'影响力', a:'罗伯特·西奥迪尼', tag:'说服', note:'顺从六原理，读起来轻快。'},
+    {t:'思维版图', a:'理查德·尼斯贝特', tag:'文化', note:'东西方思维差异的通俗读物。'},
+    {t:'思考，快与慢', a:'丹尼尔·卡尼曼', tag:'认知', note:'启发式与偏差；不必通读，挑前几部分。'},
+    {t:'改变心理学的40项研究', a:'罗杰·霍克', tag:'案头', note:'经典实验速查，随读随翻。'},
+    {t:'对伪心理学说不', a:'基思·斯坦诺维奇', tag:'方法', note:'研究方法与批判性思维，很薄。'},
+    {t:'亲密关系', a:'罗兰·米勒', tag:'选读', note:'第七章人际关系的延伸，偏教材。'},
+    {t:'正义之心', a:'乔纳森·海特', tag:'选读', note:'道德心理学；篇幅较长，可选章。'},
+    {t:'进化心理学', a:'戴维·巴斯', tag:'选读', note:'进化视角的拓展，偏厚重。'},
+    {t:'态度改变与社会影响', a:'津巴多、利佩', tag:'工具书', note:'态度与说服的系统教材，按需查。'},
+    {t:'人情与面子', a:'黄光国', tag:'本土', note:'中国人人际关系的本土心理学。'}
+  ];
+
+  function defaultState(){
+    const t = todayISO();
+    return {
+      version: 1,
+      startDate: t,
+      defaultTargetHours: 10,
+      weeks: Array.from({length:10}, (_,i) => ({ id:i+1, targetHours:10, theme:'', items:[] })),
+      logs: {},
+      settings: { wereadKey: '' }
+    };
+  }
+
+  let state;
+  try {
+    const raw = localStorage.getItem(KEY);
+    state = raw ? JSON.parse(raw) : defaultState();
+  } catch(e) { state = defaultState(); }
+  if(!state.weeks || state.weeks.length !== 10) state = defaultState();
+  if(!state.logs) state.logs = {};
+  if(!state.settings) state.settings = { wereadKey: '' };
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  }
+
+  function toast(msg){
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>el.classList.remove('show'), 1800);
+  }
+
+  function weekIndexOf(dateStr){
+    const start = fromISO(state.startDate).getTime();
+    const d = fromISO(dateStr).getTime();
+    const diff = Math.round((d - start) / 86400000);
+    return Math.floor(diff / 7);
+  }
+  function weekDates(i){
+    const s = addDays(fromISO(state.startDate), i*7);
+    return Array.from({length:7}, (_,k)=>addDays(s,k));
+  }
+  function dayMinutes(dateStr){
+    const arr = state.logs[dateStr] || [];
+    return arr.reduce((a,x)=>a + (Number(x.minutes)||0), 0);
+  }
+  function weekMinutes(i){
+    return weekDates(i).reduce((a,d)=>a + dayMinutes(toISO(d)), 0);
+  }
+  function currentWeekIndex(){ return weekIndexOf(todayISO()); }
+  function streak(){
+    let s = 0; let d = new Date();
+    while(dayMinutes(toISO(d)) > 0){ s++; d = addDays(d,-1); if(s > 3650) break; }
+    return s;
+  }
+
+  function addLog(minutes, note){
+    const n = Math.round(Number(minutes));
+    if(!(n > 0)) { toast('请输入大于 0 的分钟数'); return; }
+    const d = todayISO();
+    if(!state.logs[d]) state.logs[d] = [];
+    state.logs[d].push({ id: uid(), minutes: n, note: (note||'').trim(), ts: Date.now() });
+    save(); renderToday(); renderPlan(currentWeekIndex());
+    toast('已记录 ' + n + ' 分钟');
+  }
+
+  function addItemToWeek(i, text){
+    if(i < 0 || i > 9) { toast('当前不在十周计划内'); return; }
+    text = (text||'').trim();
+    if(!text) { toast('内容不能为空'); return; }
+    state.weeks[i].items.push({ id: uid(), text, done:false });
+    save(); renderPlan(i); renderToday();
+  }
+
+  function setTopBar(){
+    const idx = currentWeekIndex();
+    const valid = idx >= 0 && idx < 10;
+    $('#weekChip').textContent = valid ? ('第 ' + (idx+1) + ' 周') : '—';
+    if(valid){
+      const ds = weekDates(idx);
+      $('#topSub').textContent = '第 ' + (idx+1) + ' 周 · ' + fmtMD(ds[0]) + ' – ' + fmtMD(ds[6]);
+    } else if(idx < 0) {
+      $('#topSub').textContent = '计划尚未开始';
+    } else {
+      $('#topSub').textContent = '十周已结束';
+    }
+  }
+
+  function renderToday(){
+    setTopBar();
+    const idx = currentWeekIndex();
+    const valid = idx >= 0 && idx < 10;
+    const ring = $('#ring');
+    if(valid){
+      const w = state.weeks[idx];
+      const wm = weekMinutes(idx);
+      const target = Math.max(1, w.targetHours) * 60;
+      const pct = Math.min(100, Math.round(wm / target * 100));
+      ring.style.setProperty('--p', pct);
+      $('#ringPct').textContent = pct + '%';
+      $('#weekHours').textContent = (wm/60).toFixed(1) + ' h';
+      $('#weekTarget').textContent = w.targetHours + ' h';
+      $('#todayMin').textContent = dayMinutes(todayISO()) + ' 分钟';
+      $('#streak').textContent = streak() + ' 天';
+      renderChart(idx, w.targetHours);
+      renderTodayTasks(idx);
+    } else {
+      ring.style.setProperty('--p', 0);
+      $('#ringPct').textContent = '0%';
+      $('#weekHours').textContent = '—';
+      $('#weekTarget').textContent = '—';
+      $('#todayMin').textContent = dayMinutes(todayISO()) + ' 分钟';
+      $('#streak').textContent = streak() + ' 天';
+      $('#chart').innerHTML = '';
+      $('#chartFoot').textContent = idx < 0 ? '计划尚未开始，去“设置”里调整开始日期。' : '十周计划已结束。';
+      $('#todayTasks').innerHTML = '<div class="empty">不在计划周期内。</div>';
+    }
+    renderTodayLogs();
+  }
+
+  function renderChart(idx, targetHours){
+    const ds = weekDates(idx);
+    const mins = ds.map(d => dayMinutes(toISO(d)));
+    const today = todayISO();
+    const max = Math.max(30, targetHours*60/7, ...mins);
+    const labels = ['日','一','二','三','四','五','六'];
+    $('#chart').innerHTML = ds.map((d,k)=>{
+      const m = mins[k];
+      const h = Math.max(m > 0 ? 6 : 2, Math.round(m / max * 100));
+      const isToday = toISO(d) === today;
+      return `<div class="bar-wrap"><div class="bar ${isToday?'today':''}" style="height:${h}%" title="${m} 分钟"></div><div class="bar-lbl ${isToday?'today':''}">${labels[d.getDay()]}</div></div>`;
+    }).join('');
+    $('#chartFoot').textContent = `目标日均 ${(targetHours/7).toFixed(1)} h · 本周合计 ${(weekMinutes(idx)/60).toFixed(1)} h`;
+  }
+
+  function renderTodayLogs(){
+    const d = todayISO();
+    const arr = state.logs[d] || [];
+    if(!arr.length){ $('#todayLogs').innerHTML = '<div class="empty">今天还没有记录。</div>'; return; }
+    $('#todayLogs').innerHTML = arr.map(x =>
+      `<div class="log-item"><div>+${x.minutes} 分钟${x.note ? `<span class="log-note">${esc(x.note)}</span>` : ''}</div><button class="del" data-act="del-log" data-id="${x.id}">×</button></div>`
+    ).join('');
+  }
+
+  function renderTodayTasks(idx){
+    const items = state.weeks[idx].items;
+    if(!items.length){
+      $('#todayTasks').innerHTML = '<div class="empty">本周还没安排任务。</div><button class="btn-ghost" data-act="goto-plan">去“计划”里安排</button>';
+      return;
+    }
+    $('#todayTasks').innerHTML = items.map(it =>
+      `<div class="task"><input type="checkbox" data-act="toggle-task" data-week="${idx}" data-id="${it.id}" ${it.done?'checked':''}><span class="${it.done?'done':''}">${esc(it.text)}</span></div>`
+    ).join('');
+  }
+
+  function renderPlan(openIdx){
+    if(openIdx === undefined) openIdx = currentWeekIndex();
+    if(openIdx < 0 || openIdx > 9) openIdx = 0;
+    let totalMin = 0, totalTarget = 0;
+    state.weeks.forEach((w,i)=>{ totalMin += weekMinutes(i); totalTarget += Math.max(1,w.targetHours)*60; });
+    $('#planSummary').textContent = `十周合计 ${(totalMin/60).toFixed(1)} h / 目标 ${(totalTarget/60).toFixed(0)} h`;
+    $('#planList').innerHTML = state.weeks.map((w,i)=>{
+      const ds = weekDates(i);
+      const wm = weekMinutes(i);
+      const pct = Math.min(100, Math.round(wm / (Math.max(1,w.targetHours)*60) * 100));
+      const items = w.items.length ? w.items.map(it =>
+        `<div class="item"><input type="checkbox" data-act="toggle-item" data-week="${i}" data-id="${it.id}" ${it.done?'checked':''}><span class="txt ${it.done?'done':''}">${esc(it.text)}</span><button class="del" data-act="del-item" data-week="${i}" data-id="${it.id}">×</button></div>`
+      ).join('') : '<div class="empty">这一周还没有安排。</div>';
+      return `<details class="week-card" data-week="${i}" ${i===openIdx?'open':''}>
+        <summary>
+          <div class="wk-left"><b>第 ${i+1} 周</b><span>${fmtMD(ds[0])} – ${fmtMD(ds[6])}</span></div>
+          <div class="wk-right"><span class="wk-prog">${(wm/60).toFixed(1)} / ${w.targetHours}h · ${pct}%</span><span>›</span></div>
+        </summary>
+        <div class="wk-body">
+          <div class="row2">
+            <label>本周目标（小时）<input type="number" min="1" max="60" step="1" value="${w.targetHours}" data-field="target" data-week="${i}"></label>
+            <label>主题（可选）<input type="text" value="${esc(w.theme)}" data-field="theme" data-week="${i}" placeholder="例如：自我与认知"></label>
+          </div>
+          <div>${items}</div>
+          <div class="add-row">
+            <input class="input" id="item-input-${i}" placeholder="添加一本书或任务" maxlength="80">
+            <button class="btn" data-act="add-item" data-week="${i}">添加</button>
+          </div>
+          <button class="btn-ghost" data-act="pick-suggest" data-week="${i}">从建议书目里挑一本</button>
+        </div>
+      </details>`;
+    }).join('');
+  }
+
+  function renderSuggest(){
+    const idx = currentWeekIndex();
+    const valid = idx >= 0 && idx < 10;
+    $('#suggestList').innerHTML = SUGGESTIONS.map((s,i)=>
+      `<div class="sug-card">
+        <div class="sug-top"><div><div class="sug-title">《${esc(s.t)}》</div><div class="sug-author">${esc(s.a)}</div></div><div class="sug-tag">${esc(s.tag)}</div></div>
+        <div class="sug-note">${esc(s.note)}</div>
+        <div class="sug-actions"><button class="btn" data-act="add-current-week" data-idx="${i}" ${valid?'':'disabled'}>加入${valid?('第 '+(idx+1)+' 周'):'本周'}</button></div>
+      </div>`
+    ).join('');
+  }
+
+  function renderSettings(){
+    $('#startDate').value = state.startDate;
+    $('#defaultTarget').value = state.defaultTargetHours;
+    $('#wereadKey').value = state.settings.wereadKey || '';
+  }
+
+  function renderAll(){ renderToday(); renderPlan(); renderSuggest(); renderSettings(); }
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const name = btn.dataset.tab;
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      $('#view-'+name).classList.add('active');
+      if(name==='plan') renderPlan();
+      if(name==='today') renderToday();
+      if(name==='suggest') renderSuggest();
+      if(name==='settings') renderSettings();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // Today actions
+  $('#view-today').addEventListener('click', e=>{
+    const q = e.target.closest('.qbtn');
+    if(q){ addLog(Number(q.dataset.min), $('#noteInput').value); $('#noteInput').value=''; return; }
+    const dl = e.target.closest('[data-act="del-log"]');
+    if(dl){
+      const d = todayISO();
+      state.logs[d] = (state.logs[d]||[]).filter(x=>x.id!==dl.dataset.id);
+      save(); renderToday(); return;
+    }
+    const tt = e.target.closest('[data-act="toggle-task"]');
+    if(tt){
+      const it = state.weeks[Number(tt.dataset.week)].items.find(x=>x.id===tt.dataset.id);
+      if(it){ it.done = !it.done; save(); renderToday(); renderPlan(Number(tt.dataset.week)); }
+      return;
+    }
+    const gp = e.target.closest('[data-act="goto-plan"]');
+    if(gp){ document.querySelector('.tab[data-tab="plan"]').click(); return; }
+  });
+  $('#addCustom').addEventListener('click', ()=>{
+    const v = Number($('#customMin').value);
+    addLog(v, $('#noteInput').value);
+    $('#customMin').value = '';
+    $('#noteInput').value = '';
+  });
+  $('#noteInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ $('#customMin').focus(); } });
+
+  // Plan actions
+  $('#planList').addEventListener('click', e=>{
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    const act = btn.dataset.act;
+    const wi = Number(btn.dataset.week);
+    if(act === 'add-item'){
+      const inp = document.getElementById('item-input-'+wi);
+      const val = inp ? inp.value : '';
+      if(!val.trim()) { toast('先写点什么'); return; }
+      addItemToWeek(wi, val);
+      return;
+    }
+    if(act === 'del-item'){
+      state.weeks[wi].items = state.weeks[wi].items.filter(x=>x.id!==btn.dataset.id);
+      save(); renderPlan(wi); renderToday(); return;
+    }
+    if(act === 'toggle-item'){ return; }
+    if(act === 'pick-suggest'){ openPick(wi); return; }
+  });
+  $('#planList').addEventListener('change', e=>{
+    const t = e.target;
+    if(t.dataset.field === 'target'){
+      const wi = Number(t.dataset.week);
+      let v = Number(t.value);
+      if(!(v > 0)) v = 1;
+      state.weeks[wi].targetHours = v; save(); renderPlan(wi); renderToday(); return;
+    }
+    if(t.dataset.act === 'toggle-item'){
+      const wi = Number(t.dataset.week);
+      const it = state.weeks[wi].items.find(x=>x.id===t.dataset.id);
+      if(it){ it.done = t.checked; save(); renderPlan(wi); renderToday(); }
+      return;
+    }
+  });
+  $('#planList').addEventListener('input', e=>{
+    const t = e.target;
+    if(t.dataset.field === 'theme'){
+      const wi = Number(t.dataset.week);
+      state.weeks[wi].theme = t.value; save();
+    }
+  });
+
+  // Suggestions
+  $('#suggestList').addEventListener('click', e=>{
+    const btn = e.target.closest('[data-act="add-current-week"]');
+    if(!btn) return;
+    const s = SUGGESTIONS[Number(btn.dataset.idx)];
+    const idx = currentWeekIndex();
+    if(idx < 0 || idx > 9){ toast('不在十周计划内'); return; }
+    addItemToWeek(idx, '《' + s.t + '》');
+    toast('已加入第 ' + (idx+1) + ' 周');
+  });
+
+  // Pick dialog
+  let pickWeek = 0;
+  function openPick(wi){
+    pickWeek = wi;
+    $('#dlgTitle').textContent = '加入第 ' + (wi+1) + ' 周';
+    $('#dlgList').innerHTML = SUGGESTIONS.map((s,i)=>
+      `<button class="pick" data-idx="${i}"><b>《${esc(s.t)}》</b><span>${esc(s.a)} · ${esc(s.tag)}</span></button>`
+    ).join('');
+    const dlg = $('#pickDialog');
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+  }
+  $('#dlgClose').addEventListener('click', ()=>{ $('#pickDialog').close(); });
+  $('#dlgList').addEventListener('click', e=>{
+    const b = e.target.closest('.pick');
+    if(!b) return;
+    const s = SUGGESTIONS[Number(b.dataset.idx)];
+    addItemToWeek(pickWeek, '《' + s.t + '》');
+    $('#pickDialog').close();
+  });
+
+  // Settings
+  $('#startDate').addEventListener('change', e=>{
+    if(!e.target.value) return;
+    state.startDate = e.target.value; save(); renderAll(); toast('开始日期已更新');
+  });
+  $('#applyTarget').addEventListener('click', ()=>{
+    let v = Number($('#defaultTarget').value);
+    if(!(v > 0)) { toast('请输入有效小时数'); return; }
+    state.defaultTargetHours = v;
+    state.weeks.forEach(w=>{ w.targetHours = v; });
+    save(); renderAll(); toast('已把每周目标设为 ' + v + ' 小时');
+  });
+  $('#exportBtn').addEventListener('click', ()=>{
+    const data = JSON.stringify(state, null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '十周阅读计划_备份_' + todayISO() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  });
+  $('#importBtn').addEventListener('click', ()=>$('#importFile').click());
+  $('#importFile').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const obj = JSON.parse(String(r.result));
+        if(!obj || !Array.isArray(obj.weeks) || obj.weeks.length !== 10) throw new Error('格式不对');
+        state = obj;
+        if(!state.logs) state.logs = {};
+        if(!state.settings) state.settings = {wereadKey:''};
+        save(); renderAll(); toast('已导入备份');
+      } catch(err){ toast('导入失败：' + err.message); }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+  $('#resetBtn').addEventListener('click', ()=>{
+    if(confirm('确定清空全部数据吗？这一步不可恢复，建议先导出备份。')){
+      state = defaultState(); save(); renderAll(); toast('已清空');
+    }
+  });
+  $('#wereadSave').addEventListener('click', ()=>{
+    state.settings.wereadKey = ($('#wereadKey').value || '').trim();
+    save(); toast('API Key 已保存在本机');
+  });
+  async function testWeRead(){
+    const key = ($('#wereadKey').value || '').trim();
+    const box = $('#wereadStatus');
+    if(!key){ box.textContent = '请先填入 API Key。'; return; }
+    state.settings.wereadKey = key; save();
+    box.textContent = '正在连接……';
+    try{
+      const res = await fetch('https://i.weread.qq.com/api/agent/gateway', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
+        body: JSON.stringify({ api_name:'/readdata/detail', mode:'weekly', baseTime:0, skill_version:'1.0.7' })
+      });
+      const text = await res.text();
+      let json = null; try{ json = JSON.parse(text); }catch(e){}
+      if(!res.ok){ box.textContent = '连接失败：HTTP ' + res.status + '\n' + text.slice(0,160); return; }
+      if(!json){ box.textContent = '返回内容无法解析：' + text.slice(0,160); return; }
+      const d = json.data || json;
+      const total = (typeof d.totalReadTime === 'number') ? d.totalReadTime : json.totalReadTime;
+      if(typeof total === 'number'){
+        const days = (d.readDays !== undefined) ? d.readDays : (json.readDays !== undefined ? json.readDays : '—');
+        box.textContent = `连接成功：本周阅读 ${(total/3600).toFixed(1)} 小时，有效阅读 ${days} 天。`;
+      } else {
+        box.textContent = '连接成功，但返回格式与预期不同：' + JSON.stringify(json).slice(0,200);
+      }
+    } catch(err){
+      box.textContent = '请求失败：' + err.message + '\n可能是跨域限制；正式部署可用 Capacitor 打包或加一层代理。';
+    }
+  }
+  $('#wereadTest').addEventListener('click', testWeRead);
+
+  // Init
+  renderAll();
+
+  // PWA
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+  }
+})();
+</script>
+</body>
+</html>
