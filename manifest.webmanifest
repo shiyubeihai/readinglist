@@ -1,12 +1,12 @@
 {
-  "name": "十周阅读计划",
-  "short_name": "十周阅读",
-  "description": "本地优先的十周阅读计划与打卡工具",
+  "name": "81天阅读计划",
+  "short_name": "81天阅读",
+  "description": "81 天阅读计划、打卡、月相与纪念日历",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f3ec",
+  "background_color": "#dff2ea",
   "theme_color": "#17263c",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

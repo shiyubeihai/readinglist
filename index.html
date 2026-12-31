@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>十周阅读计划</title>
+<title>81天阅读计划</title>
 <style>
 :root{
   --bg:#f6f3ec; --ink:#17263c; --muted:#6b7280; --card:#ffffff; --line:#e7ebf0;
@@ -24,6 +24,46 @@ h1{font-family:"Songti SC","STSong",serif;font-size:27px;margin:0;letter-spacing
 .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(20,30,50,.05);margin-bottom:14px}
 .card-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .hint{font-size:12px;color:var(--muted);margin-top:8px}
+body.today-mode{background:linear-gradient(160deg,#dff2ea 0%,#eaf4f2 42%,#dbe7f5 100%);background-attachment:fixed}
+body.today-mode.has-bg{background-image:linear-gradient(160deg,rgba(223,242,234,.72),rgba(219,231,245,.72)),var(--bg-img);background-size:cover;background-position:center;background-attachment:fixed}
+/* 日历 */
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h h2{font-size:14px;margin:0;font-weight:600}
+.cal-nav{display:flex;gap:6px}
+.cal-btn{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--ink);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 2px;font-family:inherit}
+.cal-btn:active{background:#f2f8f6}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.cal-week div{text-align:center;font-size:10px;color:var(--muted);padding:2px 0}
+.cal-week div.we{color:var(--gold);opacity:.8}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day{position:relative;border-radius:8px;border:1.4px solid transparent;background:#fbfdfd;aspect-ratio:1 / 1.2;display:flex;flex-direction:column;align-items:center;padding:3px 0 7px;cursor:pointer;overflow:hidden;font-family:inherit;color:inherit}
+.cal-day:active{background:#f1f8f5}
+.cal-day.blank{background:transparent;pointer-events:none}
+.cal-day .cn{font-size:12.5px;line-height:1.15;z-index:1;font-variant-numeric:tabular-nums}
+.cal-day .cl{font-size:8px;line-height:1.25;color:var(--muted);z-index:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
+.cal-day .cl.fest{color:#b04a3a;font-weight:600}
+.cal-day .cl.term{color:var(--green);font-weight:600}
+.cal-day .cl.mem{color:#8a5a3a}
+.cal-day .cl.birth{color:#a4402f;font-weight:600}
+.cal-day .cl.warn{color:#a8762a;font-weight:600}
+.cal-day.today{border-color:var(--blue)}
+.cal-day.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(176,96,47,.12)}
+.cal-day .moon{position:absolute;left:2px;top:2px;width:11px;height:11px;opacity:.9}
+.cal-day .pdot{position:absolute;right:3px;bottom:3px;width:4px;height:4px;border-radius:50%;background:#63b295}
+.cal-detail{margin-top:12px;padding-top:10px;border-top:1px dashed #e3e8ee}
+.cd-head{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600}
+.cd-day{font-size:11px;font-weight:500;color:var(--blue);background:#f1f7fb;padding:2px 8px;border-radius:999px}
+.cd-lunar{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}
+.cd-moon{display:inline-flex;width:20px;height:20px}
+.cd-moon .moon{width:20px;height:20px}
+.cd-events{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ev{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f3f6f8;color:#4b5563}
+.ev.fest{background:#fbf0ee;color:#a54636}
+.ev.term{background:#eef7f2;color:#1f8a70}
+.ev.mem{background:#f7f1ec;color:#8a5a3a}
+.ev.birth{background:#f8ecea;color:#a4402f}
+.ev.warn{background:#fbf4e8;color:#a8762a}
+.cd-empty{font-size:12px;color:var(--muted);margin-top:8px}
 .view{display:none}
 .view.active{display:block}
 .hero{display:flex;align-items:center;gap:18px}
@@ -119,7 +159,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 <div class="app">
   <header class="top">
     <div>
-      <h1>十周阅读计划</h1>
+      <h1>81天阅读计划</h1>
       <div class="sub" id="topSub">—</div>
     </div>
     <div class="week-chip" id="weekChip">—</div>
@@ -127,7 +167,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 
   <section id="view-today" class="view active">
     <div class="card hero">
-      <div class="ring" id="ring"><div class="ring-in"><b id="ringPct">0%</b><span>本周</span></div></div>
+      <div class="ring" id="ring"><div class="ring-in"><b id="ringPct">0%</b><span>81天</span></div></div>
       <div class="hero-info">
         <div class="hero-line"><span>已读</span><b id="weekHours">0.0 h</b></div>
         <div class="hero-line"><span>目标</span><b id="weekTarget">10 h</b></div>
@@ -151,6 +191,20 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
       </div>
     </div>
 
+    <div class="card cal-card">
+      <div class="cal-h">
+        <h2 id="calTitle">—</h2>
+        <div class="cal-nav">
+          <button class="cal-btn" id="calPrev" aria-label="上个月">‹</button>
+          <button class="cal-btn" id="calToday" aria-label="回到本月" style="width:auto;padding:0 10px;font-size:12px">今</button>
+          <button class="cal-btn" id="calNext" aria-label="下个月">›</button>
+        </div>
+      </div>
+      <div class="cal-week" id="calWeek"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-detail" id="calDetail"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">本周每日时长</div>
       <div class="chart" id="chart"></div>
@@ -170,8 +224,8 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 
   <section id="view-plan" class="view">
     <div class="card">
-      <div class="card-title" style="margin-bottom:4px">十周安排</div>
-      <div class="hint" style="margin-top:0">每周目标自定，书目不预设；可以从建议书单里挑，也可以留白。</div>
+      <div class="card-title" style="margin-bottom:4px">81天安排</div>
+      <div class="hint" style="margin-top:0">81 天共 12 个周段（前 11 周各 7 天，最后一周 4 天）。每周目标自定，书目不预设；可以从建议书单里挑，也可以留白。</div>
       <div id="planSummary" class="hint" style="margin-top:8px"></div>
     </div>
     <div id="planList"></div>
@@ -188,14 +242,24 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
   <section id="view-settings" class="view">
     <div class="card">
       <div class="card-title">计划设置</div>
-      <label class="settings-label">开始日期（第一周的起始日）</label>
+      <label class="settings-label">开始日期（第 1 天）</label>
       <input id="startDate" class="input" type="date">
       <label class="settings-label">默认每周目标（小时）</label>
       <div class="settings-row">
         <input id="defaultTarget" class="input" type="number" min="1" max="60" step="1">
-        <button id="applyTarget" class="btn">应用到十周</button>
+        <button id="applyTarget" class="btn">应用到全部周</button>
       </div>
-      <div class="hint">把默认目标应用到十周会把每一周的目标都改成同一个值。</div>
+      <div class="hint">共 81 天、12 个周段；默认从 2026 年 12 月 31 日起算。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">主页背景</div>
+      <div class="hint" style="margin-top:0">默认是薄荷绿到浅灰蓝的渐变。也可以换一张自己的图片，限 500KB 以内；图片只存在本机。</div>
+      <div class="settings-row" style="margin-top:10px">
+        <button id="bgPick" class="btn">选择图片</button>
+        <button id="bgClear" class="btn" style="background:#6b7280">恢复渐变</button>
+        <input id="bgFile" type="file" accept="image/*" style="display:none">
+      </div>
     </div>
 
     <div class="card">
@@ -226,7 +290,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 
     <div class="card">
       <div class="card-title">关于</div>
-      <div class="hint" style="margin-top:0">十周阅读计划 v0.1 · 本地存储 · 可离线和安装到主屏幕（需 HTTPS 或 localhost）。</div>
+      <div class="hint" style="margin-top:0">81天阅读计划 v0.2 · 本地存储 · 可离线和安装到主屏幕（需 HTTPS 或 localhost）。</div>
     </div>
   </section>
 </div>
@@ -251,9 +315,14 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 <script>
 (function(){
   'use strict';
-  const KEY = 'tenweek_v1';
+  const KEY = 'read81_v1';
+  const OLD_KEY = 'tenweek_v1';
+  const TOTAL_DAYS = 81;
+  const WEEKS = 12;
+  const DEFAULT_START = '2026-12-31';
   const $ = s => document.querySelector(s);
   const pad = n => String(n).padStart(2, '0');
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
   const toISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const fromISO = s => { const p = (s||'').split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); };
   const addDays = (d,n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
@@ -279,26 +348,347 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     {t:'人情与面子', a:'黄光国', tag:'本土', note:'中国人人际关系的本土心理学。'}
   ];
 
+var LUNAR_INFO = [
+0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+0x0d520
+];
+var GAN = '甲乙丙丁戊己庚辛壬癸';
+var ZHI = '子丑寅卯辰巳午未申酉戌亥';
+var ZODIAC = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+var MONTH_CN = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+var NUM_CN = ['一','二','三','四','五','六','七','八','九','十'];
+
+function leapMonth(y){ return LUNAR_INFO[y - 1900] & 0xf; }
+function leapDays(y){ return leapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+function monthDays(y, m){ return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+function yearDays(y){
+  var sum = 348;
+  for(var i = 0x8000; i > 0x8; i >>= 1){ sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0; }
+  return sum + leapDays(y);
+}
+function dayName(d){
+  if(d === 10) return '初十';
+  if(d === 20) return '二十';
+  if(d === 30) return '三十';
+  return ['初','十','廿','三'][Math.floor(d / 10)] + NUM_CN[d % 10 - 1];
+}
+function solar2lunar(y, m, d){
+  if(y < 1900 || y > 2100) return null;
+  var offset = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / 86400000);
+  var i, temp = 0;
+  for(i = 1900; i < 2101 && offset > 0; i++){ temp = yearDays(i); offset -= temp; }
+  if(offset < 0){ offset += temp; i--; }
+  var year = i, leap = leapMonth(year), isLeap = false;
+  for(i = 1; i < 13 && offset > 0; i++){
+    if(leap > 0 && i === leap + 1 && !isLeap){ --i; isLeap = true; temp = leapDays(year); }
+    else { temp = monthDays(year, i); }
+    if(isLeap && i === leap + 1) isLeap = false;
+    offset -= temp;
+  }
+  if(offset === 0 && leap > 0 && i === leap + 1){
+    if(isLeap){ isLeap = false; } else { isLeap = true; --i; }
+  }
+  if(offset < 0){ offset += temp; --i; }
+  var month = i, day = offset + 1;
+  var gz = (year - 4) % 60;
+  return {
+    y: year, m: month, d: day, isLeap: isLeap,
+    monthCn: (isLeap ? '闰' : '') + MONTH_CN[month - 1] + '月',
+    dayCn: dayName(day),
+    text: GAN.charAt(gz % 10) + ZHI.charAt(gz % 12) + '年 ' +
+          (isLeap ? '闰' : '') + MONTH_CN[month - 1] + '月' + dayName(day)
+  };
+}
+
+/* ==================================================================
+   二十四节气（太阳视黄经法，按北京时间取日期）
+   ================================================================== */
+var TERM_NAMES = ['春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋',
+                  '处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒',
+                  '大寒','立春','雨水','惊蛰'];
+
+function sunLongitude(jd){
+  var T = (jd - 2451545.0) / 36525;
+  var L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  var M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+  var Mr = M * Math.PI / 180;
+  var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mr)
+        + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr)
+        + 0.000289 * Math.sin(3 * Mr);
+  var omega = (125.04 - 1934.136 * T) * Math.PI / 180;
+  var lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega);
+  return ((lambda % 360) + 360) % 360;
+}
+
+function julianDay(y, m, d){
+  if(m <= 2){ y -= 1; m += 12; }
+  var A = Math.floor(y / 100);
+  var B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+
+var termCache = {};
+
+/* 返回 {'MM-DD': '节气名'} */
+function termsOfYear(year){
+  if(termCache[year]) return termCache[year];
+  var map = {};
+  var jd0 = julianDay(year, 1, 1) - 2;
+  var jdEnd = julianDay(year + 1, 1, 1) - 1;  /* 只扫到本年末，避免把次年的小寒算进来 */
+  var prev = sunLongitude(jd0);
+
+  for(var k = 1; jd0 + k <= jdEnd; k++){
+    var jd = jd0 + k;
+    var lon = sunLongitude(jd);
+    var diff = lon - prev;
+    if(diff < 0) diff += 360;
+    if(diff > 0 && diff < 5){
+      var start = Math.ceil(prev / 15) * 15;
+      for(var a = start; a < prev + diff + 1e-9; a += 15){
+        var frac = (a - prev) / diff;
+        if(frac < 0) frac = 0;
+        if(frac > 1) frac = 1;
+        var jdx = jd0 + k - 1 + frac;
+        // 转北京时间（UTC+8）取日期
+        var dt = new Date((jdx - 2440587.5 + 8 / 24) * 86400000);
+        var mm = dt.getUTCMonth() + 1, dd = dt.getUTCDate();
+        var lonIdx = Math.round((((a % 360) + 360) % 360) / 15) % 24;
+        map[pad2(mm) + '-' + pad2(dd)] = TERM_NAMES[lonIdx];
+      }
+    }
+    prev = lon;
+  }
+  termCache[year] = map;
+  return map;
+}
+
+/* ==================================================================
+   纪念日数据
+   t: fest 节日 / term 节气 / mem 纪念
+   s: 日历格里的短标签   f: 详情里的完整名称
+   ================================================================== */
+
+/* 固定公历日 */
+var EV_LUNAR = [
+  { m:1,  d:1,  s:'春节',   f:'春节', t:'fest' },
+  { m:1,  d:15, s:'元宵',   f:'元宵节', t:'fest' },
+  { m:3,  d:3,  s:'宜春游', f:'三月三 · 宜春游', t:'fest' },
+  { m:5,  d:5,  s:'端午',   f:'端午节', t:'fest' },
+  { m:7,  d:7,  s:'宜乞巧', f:'七月七 · 宜乞巧', t:'fest' },
+  { m:7,  d:15, s:'中元',   f:'中元节', t:'fest' },
+  { m:8,  d:15, s:'中秋',   f:'中秋节', t:'fest' },
+  { m:9,  d:9,  s:'重阳',   f:'重阳节', t:'fest' },
+  { m:10, d:1,  s:'送寒衣', f:'十月初一 · 送寒衣', t:'fest' },
+  { m:12, d:8,  s:'腊八',   f:'腊八节', t:'fest' }
+];
+
+var EV_SOLAR = [
+  /* 1 月 */
+  { m:1,  d:1,  s:'元旦',   f:'元旦', t:'fest' },
+  { m:1,  d:8,  s:'周恩来', f:'周恩来逝世纪念日（1976）', t:'mem' },
+  { m:1,  d:12, s:'刘胡兰', f:'刘胡兰纪念日（1947 就义）', t:'mem', n:'“生的伟大，死的光荣”，年龄最小的女烈士' },
+  { m:1,  d:21, s:'列宁',   f:'列宁逝世纪念日（1924）', t:'mem' },
+  { m:1,  d:27, s:'宋庆龄', f:'宋庆龄诞辰（1893）', t:'birth', n:'共和国名誉主席，“国之瑰宝”' },
+  /* 2 月 */
+  { m:2,  d:4,  s:'邓颖超', f:'邓颖超诞辰（1904）', t:'birth' },
+  { m:2,  d:7,  s:'二七',   f:'二七纪念日（1923）', t:'birth', n:'京汉铁路大罢工，中共早期工运起点' },
+  { m:2,  d:23, s:'杨靖宇', f:'杨靖宇纪念日（1940 牺牲）', t:'mem', n:'东北抗联主要创建者' },
+  /* 3 月 */
+  { m:3,  d:5,  s:'学雷锋', f:'学雷锋纪念日', t:'birth' },
+  { m:3,  d:5,  s:'周恩来', f:'周恩来诞辰（1898）', t:'birth' },
+  { m:3,  d:5,  s:'何泽慧', f:'何泽慧诞辰（1914）', t:'birth', n:'核物理学家，“中国居里夫人”，与钱三强共发现铀三分裂、四分裂' },
+  { m:3,  d:7,  s:'竺可桢', f:'竺可桢诞辰（1890）', t:'birth', n:'中国现代气象学、地理学奠基人' },
+  { m:3,  d:8,  s:'妇女节', f:'三八妇女节', t:'fest' },
+  { m:3,  d:13, s:'赖宁',   f:'赖宁纪念日（1988 救火牺牲）', t:'mem', n:'少年英雄，“英雄少年”' },
+  { m:3,  d:14, s:'马克思', f:'马克思逝世纪念日（1883）', t:'mem' },
+  { m:3,  d:18, s:'巴黎公社', f:'巴黎公社纪念日（1871 起义）', t:'birth', n:'人类第一个无产阶级政权尝试' },
+  { m:3,  d:28, s:'高尔基', f:'高尔基诞辰（1868）', t:'birth', n:'苏联文学奠基人' },
+  /* 4 月 */
+  { m:4,  d:22, s:'列宁',   f:'列宁诞辰（1870）', t:'birth' },
+  { m:4,  d:24, s:'航天日', f:'中国航天日', t:'birth', n:'1970 东方红一号发射成功' },
+  /* 5 月 */
+  { m:5,  d:1,  s:'劳动节', f:'国际劳动节', t:'fest' },
+  { m:5,  d:4,  s:'青年节', f:'五四青年节（1919）', t:'fest' },
+  { m:5,  d:5,  s:'马克思', f:'马克思诞辰（1818）', t:'birth' },
+  { m:5,  d:9,  s:'卫国战争', f:'苏联卫国战争胜利纪念日（1945）', t:'mem' },
+  { m:5,  d:14, s:'焦裕禄', f:'焦裕禄纪念日（1964 病逝）', t:'mem', n:'“县委书记的榜样”' },
+  { m:5,  d:28, s:'童第周', f:'童第周诞辰（1902）', t:'birth', n:'实验胚胎学奠基人，“中国克隆之父”' },
+  { m:5,  d:29, s:'宋庆龄', f:'宋庆龄逝世纪念日（1981）', t:'mem' },
+  { m:5,  d:30, s:'五卅',   f:'五卅纪念日（1925）', t:'birth', n:'反帝爱国运动' },
+  /* 6 月 */
+  { m:6,  d:1,  s:'儿童节', f:'六一儿童节', t:'fest' },
+  { m:6,  d:3,  s:'虎门销烟', f:'虎门销烟纪念日（1839）', t:'warn', n:'林则徐开始销烟' },
+  { m:6,  d:25, s:'邓稼先', f:'邓稼先诞辰（1924）', t:'birth', n:'“两弹元勋”' },
+  { m:6,  d:26, s:'禁毒日', f:'国际禁毒日', t:'warn' },
+  /* 7 月 */
+  { m:7,  d:1,  s:'建党节', f:'七一建党节', t:'fest' },
+  { m:7,  d:6,  s:'朱德',   f:'朱德逝世纪念日（1976）', t:'mem' },
+  { m:7,  d:7,  s:'七七',   f:'七七抗战警示日（1937）', t:'warn', n:'卢沟桥事变' },
+  { m:7,  d:11, s:'邓颖超', f:'邓颖超逝世纪念日（1992）', t:'mem' },
+  { m:7,  d:15, s:'秋瑾',   f:'秋瑾纪念日（1907 就义）', t:'mem', n:'“鉴湖女侠”，近代民主革命女先驱' },
+  { m:7,  d:31, s:'731',    f:'731 部队反人类罪行警示日', t:'warn' },
+  /* 8 月 */
+  { m:8,  d:1,  s:'建军节', f:'八一建军节（1927 南昌起义）', t:'fest' },
+  { m:8,  d:2,  s:'赵一曼', f:'赵一曼纪念日（1936 就义）', t:'mem', n:'东北抗日联军女政委' },
+  { m:8,  d:5,  s:'恩格斯', f:'恩格斯逝世纪念日（1895）', t:'mem' },
+  { m:8,  d:19, s:'八一九', f:'苏联八一九事件反思日（1991）', t:'warn' },
+  /* 9 月 */
+  { m:9,  d:3,  s:'抗战胜利', f:'中国抗日战争胜利纪念日（1945）', t:'birth' },
+  { m:9,  d:4,  s:'向警予', f:'向警予诞辰（1895）', t:'birth', n:'中共唯一女创始人，妇女运动领袖' },
+  { m:9,  d:9,  s:'毛泽东', f:'毛泽东逝世纪念日（1976）', t:'mem' },
+  { m:9,  d:18, s:'九一八', f:'九一八警示日（1931）', t:'warn', n:'东北沦陷，多地鸣警报' },
+  { m:9,  d:25, s:'鲁迅',   f:'鲁迅诞辰（1881）', t:'birth' },
+  { m:9,  d:30, s:'烈士纪念', f:'烈士纪念日', t:'mem' },
+  /* 10 月 */
+  { m:10, d:1,  s:'国庆节', f:'十一国庆节', t:'fest' },
+  { m:10, d:10, s:'辛亥革命', f:'辛亥革命纪念日（1911 武昌起义）', t:'birth' },
+  { m:10, d:16, s:'钱三强', f:'钱三强诞辰（1913）', t:'birth', n:'中国原子能科学之父，“两弹一星”元勋' },
+  { m:10, d:19, s:'鲁迅',   f:'鲁迅逝世纪念日（1936）', t:'mem' },
+  { m:10, d:21, s:'缪伯英', f:'缪伯英诞辰（1899）', t:'birth', n:'中共第一位女党员' },
+  { m:10, d:26, s:'李四光', f:'李四光诞辰（1889）', t:'birth', n:'中国地质力学创立者' },
+  /* 11 月 */
+  { m:11, d:7,  s:'十月革命', f:'十月革命节（1917）', t:'birth' },
+  { m:11, d:12, s:'华罗庚', f:'华罗庚诞辰（1910）', t:'birth', n:'中国现代数学之父' },
+  { m:11, d:12, s:'白求恩', f:'白求恩纪念日（1939 逝世）', t:'mem' },
+  { m:11, d:14, s:'江竹筠', f:'江竹筠（江姐）纪念日（1949 就义）', t:'mem', n:'红岩英烈代表' },
+  { m:11, d:28, s:'恩格斯', f:'恩格斯诞辰（1820）', t:'birth' },
+  { m:11, d:29, s:'孔繁森', f:'孔繁森纪念日（1994 殉职）', t:'mem', n:'援藏干部楷模' },
+  /* 12 月 */
+  { m:12, d:1,  s:'朱德',   f:'朱德诞辰（1886）', t:'birth' },
+  { m:12, d:5,  s:'郭永怀', f:'郭永怀纪念日（1968 空难殉职）', t:'mem', n:'“两弹一星”唯一烈士，以生命守护绝密数据' },
+  { m:12, d:9,  s:'一二九', f:'一二·九运动纪念日（1935）', t:'birth', n:'北平学生抗日救亡' },
+  { m:12, d:11, s:'钱学森', f:'钱学森诞辰（1911）', t:'birth', n:'中国航天之父、导弹之父' },
+  { m:12, d:13, s:'公祭日', f:'南京大屠杀死难者国家公祭日', t:'mem' },
+  { m:12, d:23, s:'林巧稚', f:'林巧稚诞辰（1901）', t:'birth', n:'中国妇产科学奠基人' },
+  { m:12, d:25, s:'苏联解体', f:'苏联解体反思日（1991）', t:'warn' },
+  { m:12, d:26, s:'毛泽东', f:'毛泽东诞辰（1893）', t:'birth' }
+];
+
+var EV_RANK = { fest:0, term:1, birth:2, mem:3, warn:4 };
+
+/* 某天的全部事件，按优先级排序 */
+function eventsOf(y, m, d, L){
+  var out = [];
+  var md = pad2(m) + '-' + pad2(d);
+
+  var t = termsOfYear(y)[md];
+  if(t) out.push({ s: t, f: t, t: t === '清明' ? 'fest' : 'term' });
+
+  for(var i = 0; i < EV_SOLAR.length; i++){
+    var e = EV_SOLAR[i];
+    if(e.m === m && e.d === d) out.push(e);
+  }
+  if(L && !L.isLeap){
+    for(var j = 0; j < EV_LUNAR.length; j++){
+      var l = EV_LUNAR[j];
+      if(l.m === L.m && l.d === L.d) out.push(l);
+    }
+  }
+  out.sort(function(a, b){ return EV_RANK[a.t] - EV_RANK[b.t]; });
+  return out;
+}
+
+
+/* ---------- 月相 ---------- */
+function moonPhase(d){
+  var p = (d - 1) / 29;
+  return p < 0 ? 0 : (p > 1 ? 1 : p);
+}
+
+function moonPhaseName(d){
+  var p = moonPhase(d);
+  if(p < 0.03 || p > 0.97) return '新月';
+  if(p < 0.22) return '娥眉月';
+  if(p < 0.28) return '上弦月';
+  if(p < 0.47) return '盈凸月';
+  if(p < 0.53) return '满月';
+  if(p < 0.72) return '亏凸月';
+  if(p < 0.78) return '下弦月';
+  return '残月';
+}
+
+function moonSVG(d){
+  var p = moonPhase(d);
+  var r = 5, cx = 10, cy = 10;
+  var k = Math.cos(2 * Math.PI * p);
+  var rx = Math.abs(k) * r;
+  var outer = (p < 0.5) ? 1 : 0;
+  var inner = (k > 0) ? (1 - outer) : outer;
+  var path = 'M ' + cx + ' ' + (cy - r) +
+             ' A ' + r + ' ' + r + ' 0 0 ' + outer + ' ' + cx + ' ' + (cy + r) +
+             ' A ' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + inner + ' ' + cx + ' ' + (cy - r) + ' Z';
+  return '<svg class="moon" viewBox="0 0 20 20" aria-hidden="true">' +
+           '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#9E9179"/>' +
+           '<path d="' + path + '" fill="#F3D9A0"/>' +
+           '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" ' +
+                   'stroke="#8F8269" stroke-width="0.5" opacity=".5"/>' +
+         '</svg>';
+}
+
+
   function defaultState(){
-    const t = todayISO();
     return {
-      version: 1,
-      startDate: t,
+      version: 2,
+      startDate: DEFAULT_START,
+      totalDays: TOTAL_DAYS,
       defaultTargetHours: 10,
-      weeks: Array.from({length:10}, (_,i) => ({ id:i+1, targetHours:10, theme:'', items:[] })),
+      weeks: Array.from({length: WEEKS}, (_,i) => ({ id:i+1, targetHours:10, theme:'', items:[] })),
       logs: {},
-      settings: { wereadKey: '' }
+      settings: { wereadKey: '', bgImage: '' }
     };
   }
 
-  let state;
+  function migrateFromOld(){
+    try{
+      const raw = localStorage.getItem(OLD_KEY);
+      if(!raw) return null;
+      const o = JSON.parse(raw);
+      const s = defaultState();
+      s.startDate = o.startDate || DEFAULT_START;
+      s.logs = o.logs || {};
+      if(Array.isArray(o.weeks)){
+        for(let i = 0; i < Math.min(WEEKS, o.weeks.length); i++){
+          s.weeks[i].targetHours = o.weeks[i].targetHours || 10;
+          s.weeks[i].theme = o.weeks[i].theme || '';
+          s.weeks[i].items = Array.isArray(o.weeks[i].items) ? o.weeks[i].items : [];
+        }
+      }
+      if(o.settings && o.settings.wereadKey) s.settings.wereadKey = o.settings.wereadKey;
+      return s;
+    }catch(e){ return null; }
+  }
+
+  let state = null;
   try {
     const raw = localStorage.getItem(KEY);
-    state = raw ? JSON.parse(raw) : defaultState();
-  } catch(e) { state = defaultState(); }
-  if(!state.weeks || state.weeks.length !== 10) state = defaultState();
+    if(raw) state = JSON.parse(raw);
+  } catch(e) { state = null; }
+  if(!state) state = migrateFromOld();
+  if(!state) state = defaultState();
+  if(!state.weeks || state.weeks.length !== WEEKS) state = defaultState();
   if(!state.logs) state.logs = {};
-  if(!state.settings) state.settings = { wereadKey: '' };
+  if(!state.settings) state.settings = { wereadKey: '', bgImage: '' };
+  if(state.settings.bgImage === undefined) state.settings.bgImage = '';
+  state.totalDays = TOTAL_DAYS;
 
   function save(){
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
@@ -318,9 +708,13 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     const diff = Math.round((d - start) / 86400000);
     return Math.floor(diff / 7);
   }
+  function dayIndex(dateStr){
+    return Math.round((fromISO(dateStr).getTime() - fromISO(state.startDate).getTime()) / 86400000);
+  }
   function weekDates(i){
     const s = addDays(fromISO(state.startDate), i*7);
-    return Array.from({length:7}, (_,k)=>addDays(s,k));
+    const n = Math.max(0, Math.min(7, TOTAL_DAYS - i*7));
+    return Array.from({length:n}, (_,k)=>addDays(s,k));
   }
   function dayMinutes(dateStr){
     const arr = state.logs[dateStr] || [];
@@ -347,7 +741,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
   }
 
   function addItemToWeek(i, text){
-    if(i < 0 || i > 9) { toast('当前不在十周计划内'); return; }
+    if(i < 0 || i >= WEEKS) { toast('当前不在 81 天计划内'); return; }
     text = (text||'').trim();
     if(!text) { toast('内容不能为空'); return; }
     state.weeks[i].items.push({ id: uid(), text, done:false });
@@ -355,46 +749,42 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
   }
 
   function setTopBar(){
-    const idx = currentWeekIndex();
-    const valid = idx >= 0 && idx < 10;
-    $('#weekChip').textContent = valid ? ('第 ' + (idx+1) + ' 周') : '—';
+    const di = dayIndex(todayISO());
+    const valid = di >= 0 && di < TOTAL_DAYS;
+    const start = fromISO(state.startDate);
+    const last = addDays(start, TOTAL_DAYS - 1);
+    $('#weekChip').textContent = valid ? ('第 ' + (di+1) + ' 天') : '—';
     if(valid){
-      const ds = weekDates(idx);
-      $('#topSub').textContent = '第 ' + (idx+1) + ' 周 · ' + fmtMD(ds[0]) + ' – ' + fmtMD(ds[6]);
-    } else if(idx < 0) {
+      $('#topSub').textContent = '第 ' + (di+1) + ' 天 / ' + TOTAL_DAYS + ' 天 · ' + fmtMD(start) + ' – ' + fmtMD(last);
+    } else if(di < 0) {
       $('#topSub').textContent = '计划尚未开始';
     } else {
-      $('#topSub').textContent = '十周已结束';
+      $('#topSub').textContent = TOTAL_DAYS + ' 天已结束';
     }
   }
 
   function renderToday(){
     setTopBar();
-    const idx = currentWeekIndex();
-    const valid = idx >= 0 && idx < 10;
+    const di = dayIndex(todayISO());
+    const valid = di >= 0 && di < TOTAL_DAYS;
     const ring = $('#ring');
+    let totalMin = 0, totalTarget = 0;
+    state.weeks.forEach((w,i)=>{ totalMin += weekMinutes(i); totalTarget += Math.max(1, w.targetHours)*60; });
+    const pct = totalTarget ? Math.min(100, Math.round(totalMin / totalTarget * 100)) : 0;
+    ring.style.setProperty('--p', pct);
+    $('#ringPct').textContent = pct + '%';
+    $('#weekHours').textContent = (totalMin/60).toFixed(1) + ' h';
+    $('#weekTarget').textContent = (totalTarget/60).toFixed(0) + ' h';
+    $('#todayMin').textContent = dayMinutes(todayISO()) + ' 分钟';
+    $('#streak').textContent = streak() + ' 天';
     if(valid){
+      const idx = Math.floor(di / 7);
       const w = state.weeks[idx];
-      const wm = weekMinutes(idx);
-      const target = Math.max(1, w.targetHours) * 60;
-      const pct = Math.min(100, Math.round(wm / target * 100));
-      ring.style.setProperty('--p', pct);
-      $('#ringPct').textContent = pct + '%';
-      $('#weekHours').textContent = (wm/60).toFixed(1) + ' h';
-      $('#weekTarget').textContent = w.targetHours + ' h';
-      $('#todayMin').textContent = dayMinutes(todayISO()) + ' 分钟';
-      $('#streak').textContent = streak() + ' 天';
       renderChart(idx, w.targetHours);
       renderTodayTasks(idx);
     } else {
-      ring.style.setProperty('--p', 0);
-      $('#ringPct').textContent = '0%';
-      $('#weekHours').textContent = '—';
-      $('#weekTarget').textContent = '—';
-      $('#todayMin').textContent = dayMinutes(todayISO()) + ' 分钟';
-      $('#streak').textContent = streak() + ' 天';
       $('#chart').innerHTML = '';
-      $('#chartFoot').textContent = idx < 0 ? '计划尚未开始，去“设置”里调整开始日期。' : '十周计划已结束。';
+      $('#chartFoot').textContent = di < 0 ? '计划尚未开始，去“设置”里调整开始日期。' : '81 天计划已结束。';
       $('#todayTasks').innerHTML = '<div class="empty">不在计划周期内。</div>';
     }
     renderTodayLogs();
@@ -404,7 +794,8 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     const ds = weekDates(idx);
     const mins = ds.map(d => dayMinutes(toISO(d)));
     const today = todayISO();
-    const max = Math.max(30, targetHours*60/7, ...mins);
+    const daily = targetHours*60 / Math.max(1, ds.length);
+    const max = Math.max(30, daily, ...mins);
     const labels = ['日','一','二','三','四','五','六'];
     $('#chart').innerHTML = ds.map((d,k)=>{
       const m = mins[k];
@@ -412,7 +803,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
       const isToday = toISO(d) === today;
       return `<div class="bar-wrap"><div class="bar ${isToday?'today':''}" style="height:${h}%" title="${m} 分钟"></div><div class="bar-lbl ${isToday?'today':''}">${labels[d.getDay()]}</div></div>`;
     }).join('');
-    $('#chartFoot').textContent = `目标日均 ${(targetHours/7).toFixed(1)} h · 本周合计 ${(weekMinutes(idx)/60).toFixed(1)} h`;
+    $('#chartFoot').textContent = `目标日均 ${(daily/60).toFixed(1)} h · 本周合计 ${(weekMinutes(idx)/60).toFixed(1)} h`;
   }
 
   function renderTodayLogs(){
@@ -435,12 +826,76 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     ).join('');
   }
 
+  /* ---------- 日历 ---------- */
+  const WEEK_CN = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  const CAL_WEEK_HD = ['一','二','三','四','五','六','日'];
+  let calView = { y: new Date().getFullYear(), m: new Date().getMonth() + 1, sel: todayISO() };
+
+  function renderCalendar(){
+    const y = calView.y, m = calView.m;
+    $('#calTitle').textContent = y + '年' + m + '月';
+    $('#calWeek').innerHTML = CAL_WEEK_HD.map((w, i) => {
+      const isWe = (i + 1) % 7 === 0 || (i + 1) % 7 === 6;
+      return `<div class="${isWe ? 'we' : ''}">${w}</div>`;
+    }).join('');
+    const first = new Date(y, m - 1, 1);
+    const lead = (first.getDay() - 1 + 7) % 7;
+    const total = new Date(y, m, 0).getDate();
+    const tKey = todayISO();
+    let cells = [];
+    for(let i = 0; i < lead; i++) cells.push('<div class="cal-day blank"></div>');
+    for(let d = 1; d <= total; d++){
+      const dt = new Date(y, m - 1, d), k = toISO(dt);
+      const L = solar2lunar(y, m, d);
+      const evs = eventsOf(y, m, d, L);
+      const di = dayIndex(k);
+      const cls = ['cal-day'];
+      if(k === tKey) cls.push('today');
+      if(k === calView.sel) cls.push('sel');
+      const sub = evs.length
+        ? `<span class="cl ${evs[0].t}">${esc(evs[0].s)}</span>`
+        : `<span class="cl">${L ? (L.d === 1 ? L.monthCn : L.dayCn) : ''}</span>`;
+      cells.push(`<button class="${cls.join(' ')}" data-date="${k}">
+        <span class="moon-wrap">${L ? moonSVG(L.d) : ''}</span>
+        <span class="cn">${d}</span>${sub}
+        ${(di >= 0 && di < TOTAL_DAYS) ? '<span class="pdot"></span>' : ''}
+      </button>`);
+    }
+    while(cells.length % 7 !== 0) cells.push('<div class="cal-day blank"></div>');
+    $('#calGrid').innerHTML = cells.join('');
+    renderCalDetail();
+  }
+
+  function renderCalDetail(){
+    const sel = calView.sel || todayISO();
+    const dt = fromISO(sel);
+    const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+    const L = solar2lunar(y, m, d);
+    const evs = eventsOf(y, m, d, L);
+    const di = dayIndex(sel);
+    let head = `<div class="cd-head"><b>${m}月${d}日 ${WEEK_CN[dt.getDay()]}</b>`;
+    if(di >= 0 && di < TOTAL_DAYS) head += `<span class="cd-day">第 ${di+1} 天 / ${TOTAL_DAYS}</span>`;
+    head += '</div>';
+    const lunar = `<div class="cd-lunar"><span class="cd-moon">${L ? moonSVG(L.d) : ''}</span><span>${L ? '农历 ' + L.text + ' · ' + moonPhaseName(L.d) : '农历 —'}</span></div>`;
+    const events = evs.length
+      ? `<div class="cd-events">${evs.map(e => `<span class="ev ${e.t}">${esc(e.f)}</span>`).join('')}</div>`
+      : '<div class="cd-empty">这一天没有节气、节日或纪念日。</div>';
+    $('#calDetail').innerHTML = head + lunar + events;
+  }
+
+  function applyBg(){
+    const img = (state.settings && state.settings.bgImage) || '';
+    document.body.classList.toggle('has-bg', !!img);
+    if(img) document.body.style.setProperty('--bg-img', 'url("' + img + '")');
+    else document.body.style.removeProperty('--bg-img');
+  }
+
   function renderPlan(openIdx){
     if(openIdx === undefined) openIdx = currentWeekIndex();
-    if(openIdx < 0 || openIdx > 9) openIdx = 0;
+    if(openIdx < 0 || openIdx >= WEEKS) openIdx = 0;
     let totalMin = 0, totalTarget = 0;
     state.weeks.forEach((w,i)=>{ totalMin += weekMinutes(i); totalTarget += Math.max(1,w.targetHours)*60; });
-    $('#planSummary').textContent = `十周合计 ${(totalMin/60).toFixed(1)} h / 目标 ${(totalTarget/60).toFixed(0)} h`;
+    $('#planSummary').textContent = `81天合计 ${(totalMin/60).toFixed(1)} h / 目标 ${(totalTarget/60).toFixed(0)} h`;
     $('#planList').innerHTML = state.weeks.map((w,i)=>{
       const ds = weekDates(i);
       const wm = weekMinutes(i);
@@ -450,7 +905,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
       ).join('') : '<div class="empty">这一周还没有安排。</div>';
       return `<details class="week-card" data-week="${i}" ${i===openIdx?'open':''}>
         <summary>
-          <div class="wk-left"><b>第 ${i+1} 周</b><span>${fmtMD(ds[0])} – ${fmtMD(ds[6])}</span></div>
+          <div class="wk-left"><b>第 ${i+1} 周${ds.length < 7 ? ' · 收尾 ' + ds.length + ' 天' : ''}</b><span>${fmtMD(ds[0])} – ${fmtMD(ds[ds.length-1])}</span></div>
           <div class="wk-right"><span class="wk-prog">${(wm/60).toFixed(1)} / ${w.targetHours}h · ${pct}%</span><span>›</span></div>
         </summary>
         <div class="wk-body">
@@ -471,7 +926,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
 
   function renderSuggest(){
     const idx = currentWeekIndex();
-    const valid = idx >= 0 && idx < 10;
+    const valid = idx >= 0 && idx < WEEKS;
     $('#suggestList').innerHTML = SUGGESTIONS.map((s,i)=>
       `<div class="sug-card">
         <div class="sug-top"><div><div class="sug-title">《${esc(s.t)}》</div><div class="sug-author">${esc(s.a)}</div></div><div class="sug-tag">${esc(s.tag)}</div></div>
@@ -487,7 +942,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     $('#wereadKey').value = state.settings.wereadKey || '';
   }
 
-  function renderAll(){ renderToday(); renderPlan(); renderSuggest(); renderSettings(); }
+  function renderAll(){ renderToday(); renderPlan(); renderSuggest(); renderSettings(); renderCalendar(); applyBg(); }
 
   // Tabs
   document.querySelectorAll('.tab').forEach(btn=>{
@@ -498,11 +953,33 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
       $('#view-'+name).classList.add('active');
       if(name==='plan') renderPlan();
-      if(name==='today') renderToday();
+      if(name==='today'){ renderToday(); renderCalendar(); }
       if(name==='suggest') renderSuggest();
       if(name==='settings') renderSettings();
+      document.body.classList.toggle('today-mode', name === 'today');
       window.scrollTo({top:0, behavior:'smooth'});
     });
+  });
+
+  // Calendar actions
+  $('#calGrid').addEventListener('click', e=>{
+    const b = e.target.closest('.cal-day[data-date]');
+    if(!b) return;
+    calView.sel = b.dataset.date;
+    renderCalendar();
+  });
+  $('#calPrev').addEventListener('click', ()=>{
+    calView.m--; if(calView.m < 1){ calView.m = 12; calView.y--; }
+    renderCalendar();
+  });
+  $('#calNext').addEventListener('click', ()=>{
+    calView.m++; if(calView.m > 12){ calView.m = 1; calView.y++; }
+    renderCalendar();
+  });
+  $('#calToday').addEventListener('click', ()=>{
+    const t = new Date();
+    calView.y = t.getFullYear(); calView.m = t.getMonth() + 1; calView.sel = todayISO();
+    renderCalendar();
   });
 
   // Today actions
@@ -623,7 +1100,7 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     const blob = new Blob([data], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '十周阅读计划_备份_' + todayISO() + '.json';
+    a.download = '81天阅读计划_备份_' + todayISO() + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
   });
@@ -635,10 +1112,12 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     r.onload = ()=>{
       try{
         const obj = JSON.parse(String(r.result));
-        if(!obj || !Array.isArray(obj.weeks) || obj.weeks.length !== 10) throw new Error('格式不对');
+        if(!obj || !Array.isArray(obj.weeks) || obj.weeks.length !== WEEKS) throw new Error('格式不对');
         state = obj;
         if(!state.logs) state.logs = {};
-        if(!state.settings) state.settings = {wereadKey:''};
+        if(!state.settings) state.settings = {wereadKey:'', bgImage:''};
+        if(state.settings.bgImage === undefined) state.settings.bgImage = '';
+        state.totalDays = TOTAL_DAYS;
         save(); renderAll(); toast('已导入备份');
       } catch(err){ toast('导入失败：' + err.message); }
     };
@@ -649,6 +1128,28 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
     if(confirm('确定清空全部数据吗？这一步不可恢复，建议先导出备份。')){
       state = defaultState(); save(); renderAll(); toast('已清空');
     }
+  });
+  $('#bgPick').addEventListener('click', ()=>$('#bgFile').click());
+  $('#bgFile').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    if(!/(^image\/)|(\.(png|jpe?g|webp|gif|bmp))$/i.test(f.type + f.name)){
+      toast('请选择图片文件'); e.target.value = ''; return;
+    }
+    if(f.size > 500 * 1024){
+      toast('图片超过 500KB，请换一张小一点的'); e.target.value = ''; return;
+    }
+    const r = new FileReader();
+    r.onload = ()=>{
+      state.settings.bgImage = String(r.result);
+      save(); applyBg(); toast('主页背景已更新');
+    };
+    r.readAsDataURL(f);
+    e.target.value = '';
+  });
+  $('#bgClear').addEventListener('click', ()=>{
+    state.settings.bgImage = '';
+    save(); applyBg(); toast('已恢复默认渐变');
   });
   $('#wereadSave').addEventListener('click', ()=>{
     state.settings.wereadKey = ($('#wereadKey').value || '').trim();
@@ -685,6 +1186,8 @@ dialog::backdrop{background:rgba(20,30,45,.35)}
   $('#wereadTest').addEventListener('click', testWeRead);
 
   // Init
+  document.body.classList.add('today-mode');
+  applyBg();
   renderAll();
 
   // PWA

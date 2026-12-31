@@ -1,4 +1,4 @@
-const CACHE = 'tenweek-v2';
+const CACHE = 'read81-v1';
 const ASSETS = [
   './',
   './index.html',
